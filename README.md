@@ -2,6 +2,8 @@
 
 **KETIK** adalah game latihan mengetik interaktif 2.5D berbasis web yang dibangun dengan **TypeScript**, **HTML5 Canvas**, dan **Vite**. Dilengkapi visualisasi keyboard mekanikal 60% dengan lampu RGB, simulasi suara *switch* mekanikal, panduan posisi jari, serta berbagai mode permainan dalam Bahasa Indonesia.
 
+![KETIK Preview](docs/screenshots/preview.png)
+
 ## Fitur Utama
 
 - **4 Mode Permainan**

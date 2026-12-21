@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KETIK — Game Mengetik Interaktif 2.5D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700;800&family=Space+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Arena game mengetik interaktif"></canvas>
+
+      <!-- Top-left, Top-center Mode Bar & Top-right crisp HUD overlay -->
+      <header class="hud" id="hud">
+        <div class="hud-left">
+          <div class="level-header">
+            <button class="level-btn" id="btn-levels" title="Pilih Level (Esc)">
+              <span class="level-num" id="hud-level-num">01</span>
+              <span class="level-meta">
+                <span class="level-name" id="hud-level-name">GRAVITASI</span>
+                <span class="gravity-bars" id="hud-gravity-bars" aria-hidden="true">
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                  <span class="bar active"></span>
+                  <span class="bar"></span>
+                  <span class="bar"></span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label" id="hud-progress-label">LEVEL</span>
+            <div class="progress-segments" id="hud-progress"></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <nav class="mode-tabs" aria-label="Pilih Mode Permainan">
+            <button class="mode-tab active" data-playmode="adventure" id="tab-adventure">PETUALANGAN</button>
+            <button class="mode-tab" data-playmode="levels" id="tab-levels">15 LEVEL</button>
+            <button class="mode-tab" data-playmode="sentence" id="tab-sentence">KALIMAT</button>
+            <button class="mode-tab" data-playmode="speed" id="tab-speed">KECEPATAN</button>
+          </nav>
+
+          <div class="speed-bar hidden" id="speed-bar">
+            <div class="duration-pills">
+              <button class="dur-btn" data-sec="30" id="dur-30">30D</button>
+              <button class="dur-btn active" data-sec="60" id="dur-60">60D</button>
+            </div>
+            <span class="speed-timer" id="hud-timer">01:00</span>
+            <span class="speed-wpm" id="hud-live-wpm">0 WPM</span>
+          </div>
+
+          <div class="sentence-ribbon hidden" id="sentence-ribbon" aria-live="polite"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="score-row">
+            <span class="combo-badge" id="hud-combo">x0</span>
+            <span class="score-value" id="hud-score">00000</span>
+          </div>
+          <div class="hud-controls">
+            <span class="live-wpm-mini" id="hud-wpm-mini">0 WPM</span>
+            <button class="icon-btn" id="btn-pets" title="Koleksi Pet & Bintang ⭐">
+              <span class="fx-pill star-pill" id="hud-stars-pill">⭐ 0 · MOCHI</span>
+            </button>
+            <button class="icon-btn" id="btn-finger-guide" title="Panduan Warna Jari di Keyboard" aria-pressed="true">
+              <span class="fx-pill guide-pill active" id="finger-guide-pill">JARI ON</span>
+            </button>
+            <button class="icon-btn" id="btn-kb-studio" title="Pengaturan Switch Mekanikal & RGB 60%" aria-expanded="false">
+              <span class="fx-pill rgb-pill">60% RGB</span>
+            </button>
+            <button class="icon-btn" id="btn-fx" title="Kurangi Kilatan / Guncangan" aria-pressed="false">
+              <span class="fx-pill">FX FULL</span>
+            </button>
+            <button class="icon-btn" id="btn-sound" title="Suara Aktif/Mati" aria-label="Toggle suara">
+              <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cleared / Summary overlay (keeps keyboard visible at bottom!) -->
+      <section class="overlay-screen hidden" id="cleared-screen" aria-live="polite">
+        <div class="cleared-top-rule"></div>
+        <div class="cleared-grid">
+          <div class="cleared-main">
+            <div class="cleared-kicker" id="cleared-kicker">SELESAI</div>
+            <div class="cleared-stats">
+              <div class="stat-block">
+                <div class="stat-big" id="stat-wpm">74</div>
+                <div class="stat-label">KATA PER MENIT</div>
+              </div>
+              <div class="stat-block">
+                <div class="stat-big" id="stat-acc">97<span class="stat-unit">%</span></div>
+                <div class="stat-label">AKURASI</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cleared-side">
+            <div class="stars-row" id="cleared-stars" aria-label="Bintang"></div>
+            <p class="cleared-feedback" id="cleared-feedback">
+              TANPA TOMBOL LEMAH. LEBIH CEPAT LAGI!
+            </p>
+            <div class="cleared-actions">
+              <button class="action-row" id="btn-next-level">
+                <kbd>ENTER</kbd>
+                <span>LEVEL BERIKUTNYA</span>
+              </button>
+              <button class="action-row" id="btn-open-levels">
+                <kbd>BACKSPACE</kbd>
+                <span>PILIH LEVEL</span>
+              </button>
+              <button class="action-row" id="btn-retry-level">
+                <kbd>R</kbd>
+                <span>ULANGI LEVEL</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level / Island Selector overlay -->
+      <section class="overlay-screen hidden" id="levels-screen" aria-label="Pilih Level">
+        <div class="cleared-top-rule"></div>
+        <div class="levels-header">
+          <div>
+            <div class="cleared-kicker" id="levels-title">PILIH LEVEL (01–15) — BAHASA INDONESIA</div>
+            <div class="levels-sub" id="levels-sub">Klik kartu level mana saja untuk mulai bermain</div>
+          </div>
+          <button class="action-row" id="btn-close-levels">
+            <kbd>ESC</kbd>
+            <span>KEMBALI</span>
+          </button>
+        </div>
+        <div class="levels-grid" id="levels-grid"></div>
+      </section>
+
+      <!-- Pet Collection & Star Shop overlay -->
+      <section class="overlay-screen hidden" id="pets-screen" aria-label="Koleksi Pet Keyboard">
+        <div class="cleared-top-rule"></div>
+        <div class="levels-header">
+          <div>
+            <div class="cleared-kicker" id="pets-title">KOLEKSI PET KEYBOARD — ⭐ 0 BINTANG</div>
+            <div class="levels-sub">Kumpulkan Bintang ⭐ dari Mode Petualangan & Level untuk membuka teman baru!</div>
+          </div>
+          <button class="action-row" id="btn-close-pets">
+            <kbd>ESC</kbd>
+            <span>KEMBALI</span>
+          </button>
+        </div>
+        <div class="levels-grid" id="pets-grid"></div>
+      </section>
+
+      <!-- Compact 60% Mechanical Switch & Modern RGB Studio Popover -->
+      <aside class="kb-studio hidden" id="kb-studio" aria-label="Pengaturan Keyboard 60% dan RGB">
+        <div class="kb-studio-head">
+          <span class="kb-studio-title">KEYBOARD 60% STUDIO</span>
+          <button class="kb-studio-close" id="btn-close-studio" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="kb-section">
+          <div class="kb-section-label">SUARA SWITCH MEKANIKAL</div>
+          <div class="kb-chip-grid" id="switch-options"></div>
+        </div>
+
+        <div class="kb-section">
+          <div class="kb-section-label">MODE LAMPU RGB</div>
+          <div class="kb-chip-grid" id="rgb-options"></div>
+        </div>
+
+        <div class="kb-sliders">
+          <label class="kb-slider-row">
+            <span>KECERAHAN RGB</span>
+            <input type="range" id="rgb-brightness" min="25" max="100" value="85" />
+          </label>
+          <label class="kb-slider-row">
+            <span>KECEPATAN RGB</span>
+            <input type="range" id="rgb-speed" min="40" max="220" value="100" />
+          </label>
+        </div>
+      </aside>
+
+      <!-- Subtle start hint at top-center before first keystroke -->
+      <div class="start-hint" id="start-hint">
+        Mulai mengetik huruf yang menyala oranye di keyboard
+      </div>
+
+      <!-- Bottom-right lightweight FPS & Frame-time Telemetry Pill -->
+      <button
+        class="fps-widget"
+        id="fps-widget"
+        type="button"
+        title="Klik untuk ubah tampilan detail FPS"
+        aria-label="Monitor FPS"
+      >
+        <span class="fps-dot good" id="fps-dot" aria-hidden="true"></span>
+        <span class="fps-value" id="fps-value">60</span>
+        <span class="fps-unit">FPS</span>
+        <span class="fps-extra" id="fps-extra">
+          <span class="fps-ms" id="fps-ms">16.7ms</span>
+          <span class="fps-bars" id="fps-bars" aria-hidden="true"></span>
+        </span>
+      </button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
